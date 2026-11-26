@@ -1,0 +1,1 @@
+{"result": "PASS", "device_id": "test-d12b2fb7db", "checks": ["out_of_order", "duplicate_before_and_after", "late_event", "daily_rebuild", "invalid_quarantine", "conflicting_id_quarantine", "rollback_and_retry"], "receipt_statuses": {"conflict": 1, "duplicate": 2, "invalid": 1, "processed": 5}, "daily_rows": [["2026-11-24", 3, "60"], ["2026-11-25", 2, "40"]]}

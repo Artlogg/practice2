@@ -1,0 +1,103 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="practice2" name="Architecture">
+    <mxGraphModel dx="1935" dy="1158" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="source" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontSize=17;fontFamily=Arial;" value="Генератор + приём&#xa;JSON-события / receive()&#xa;Python, тестовый источник" vertex="1">
+          <mxGeometry height="120" width="250" x="50" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="inbox" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontSize=17;fontFamily=Arial;" value="Журнал inbox&#xa;каждая доставка + статус&#xa;PostgreSQL, durable" vertex="1">
+          <mxGeometry height="120" width="250" x="430" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="process" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontSize=17;fontFamily=Arial;" value="Streaming-обработчик&#xa;проверка + дедупликация&#xa;≤100 записей / 0,5 с" vertex="1">
+          <mxGeometry height="120" width="250" x="850" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="events" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontSize=17;fontFamily=Arial;" value="Уникальные events&#xa;PRIMARY KEY event_id&#xa;данные + статус: 1 TX" vertex="1">
+          <mxGeometry height="120" width="250" x="1250" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="quarantine" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontSize=17;fontFamily=Arial;" value="Карантин&#xa;invalid / conflict&#xa;исходный JSON + причина" vertex="1">
+          <mxGeometry height="120" width="250" x="850" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="live" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontSize=17;fontFamily=Arial;" value="Оперативные live_daily&#xa;SQL VIEW по event_time&#xa;сутки UTC / count / avg" vertex="1">
+          <mxGeometry height="120" width="250" x="1250" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="batch" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontSize=17;fontFamily=Arial;" value="Batch-пересчёт&#xa;команда app.py batch&#xa;ручной запуск" vertex="1">
+          <mxGeometry height="120" width="250" x="450" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="daily" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontSize=17;fontFamily=Arial;" value="Суточные daily_reports&#xa;снимок после batch&#xa;ключ: день + датчик" vertex="1">
+          <mxGeometry height="120" width="250" x="850" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="read" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontSize=17;fontFamily=Arial;" value="Просмотр результата&#xa;SQL-клиент / psql&#xa;мониторинг и отчёты" vertex="1">
+          <mxGeometry height="120" width="250" x="1250" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="source" style="endArrow=block;html=0;rounded=0;strokeColor=#475569;fontSize=15;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" target="inbox" value="INSERT + COMMIT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-22" as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="inbox" style="endArrow=block;html=0;rounded=0;strokeColor=#475569;fontSize=15;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" target="process" value="pending + lock">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-22" as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="process" style="endArrow=block;html=0;rounded=0;strokeColor=#475569;fontSize=15;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" target="events" value="ON CONFLICT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-22" as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="process" style="endArrow=block;html=0;rounded=0;strokeColor=#475569;fontSize=15;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" target="quarantine" value="ошибка / конфликт">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="events" style="endArrow=block;html=0;rounded=0;strokeColor=#475569;fontSize=15;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" target="live" value="GROUP BY день UTC">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="live" style="endArrow=block;html=0;rounded=0;strokeColor=#475569;fontSize=15;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" target="batch" value="пересчёт той же SQL-агрегации">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-50" y="5" as="offset" />
+            <Array as="points">
+              <mxPoint x="1375" y="650" />
+              <mxPoint x="575" y="650" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="batch" style="endArrow=block;html=0;rounded=0;strokeColor=#475569;fontSize=15;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" target="daily" value="UPSERT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-20" as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="daily" style="endArrow=block;html=0;rounded=0;strokeColor=#475569;fontSize=15;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" target="read" value="SELECT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-20" as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="live" style="endArrow=block;html=0;rounded=0;strokeColor=#475569;fontSize=15;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" target="read" value="SELECT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="55" y="50" as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="quarantine" style="endArrow=block;html=0;rounded=0;strokeColor=#475569;fontSize=15;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;entryX=0.24;entryY=0.0;" target="read" value="разбор ошибок">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-57.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="975" y="610" />
+              <mxPoint x="1310" y="610" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

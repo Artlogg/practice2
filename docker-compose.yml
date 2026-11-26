@@ -1,0 +1,37 @@
+name: practice2-streaming
+services:
+  postgres:
+    image: postgres:16
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: telemetry
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env first}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - telemetry_data:/var/lib/postgresql/data
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    mem_limit: 384m
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=20"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U student -d telemetry"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  worker:
+    build: ./app
+    environment:
+      PGHOST: postgres
+      PGDATABASE: telemetry
+      PGUSER: student
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PYTHONUNBUFFERED: "1"
+    command: ["python", "app.py", "worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 192m
+    restart: unless-stopped
+volumes:
+  telemetry_data:
